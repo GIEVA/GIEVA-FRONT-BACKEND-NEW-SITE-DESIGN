@@ -293,6 +293,35 @@ export default function Projects() {
   );
 }
 
+// A project opens its own detail page (/ngo/:slug). Projects without a slug fall back to their external link, if any.
+const detailPath = (p) => (p?.slug ? `/ngo/${p.slug}` : null);
+const isClickable = (p) => !!(p?.slug || p?.href);
+
+function CardLink({ project, sx, children }) {
+  const to = detailPath(project);
+  if (to) {
+    return (
+      <Box component={RouterLink} to={to} sx={{ display: "block", textDecoration: "none", ...sx }}>
+        {children}
+      </Box>
+    );
+  }
+  if (project.href) {
+    return (
+      <Box
+        component="a"
+        href={project.href}
+        target={project.external ? "_blank" : undefined}
+        rel={project.external ? "noopener noreferrer" : undefined}
+        sx={{ display: "block", textDecoration: "none", ...sx }}
+      >
+        {children}
+      </Box>
+    );
+  }
+  return children;
+}
+
 // ─────────────────────────────────────────────────────────────
 // FEATURED SPOTLIGHT — large split hero card
 // ─────────────────────────────────────────────────────────────
@@ -316,7 +345,7 @@ function FeaturedCard({ project }) {
         transform: hover ? "translateY(-3px)" : "translateY(0)",
         textDecoration: "none",
         color: "inherit",
-        cursor: project.href ? "pointer" : "default",
+        cursor: isClickable(project) ? "pointer" : "default",
       }}
     >
       <Box sx={{ position: "relative", minHeight: { xs: 240, md: 380 }, overflow: "hidden", bgcolor: "#EEF2F6" }}>
@@ -391,7 +420,7 @@ function FeaturedCard({ project }) {
           )}
         </Stack>
 
-        {project.href && (
+        {isClickable(project) && (
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 3, color: GREEN, fontWeight: 700, fontSize: 13.5 }}>
             Learn more
             <ArrowOutwardRoundedIcon sx={{
@@ -404,20 +433,7 @@ function FeaturedCard({ project }) {
     </Box>
   );
 
-  if (project.href) {
-    return (
-      <Box
-        component="a"
-        href={project.href}
-        target={project.external ? "_blank" : undefined}
-        rel={project.external ? "noopener noreferrer" : undefined}
-        sx={{ display: "block", textDecoration: "none" }}
-      >
-        {content}
-      </Box>
-    );
-  }
-  return content;
+  return <CardLink project={project}>{content}</CardLink>;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -494,7 +510,7 @@ function ProjectCard({ project, index }) {
           }}
         />
 
-        {project.href && (
+        {isClickable(project) && (
           <Box sx={{
             position: "absolute", top: 12, right: 12,
             width: 30, height: 30, borderRadius: "50%",
@@ -547,18 +563,5 @@ function ProjectCard({ project, index }) {
     </Box>
   );
 
-  if (project.href) {
-    return (
-      <Box
-        component="a"
-        href={project.href}
-        target={project.external ? "_blank" : undefined}
-        rel={project.external ? "noopener noreferrer" : undefined}
-        sx={{ display: "block", height: "100%", textDecoration: "none" }}
-      >
-        {card}
-      </Box>
-    );
-  }
-  return card;
+  return <CardLink project={project} sx={{ height: "100%" }}>{card}</CardLink>;
 }

@@ -137,7 +137,7 @@ import AdminPartners from "./pages/AdminPartners";
 import AdminFaqs from "./pages/AdminFaqs";
 import FaqPage from "./pages/FaqPage";
 import Projects from "./pages/Projects";
-//import ProjectDetail from "./pages/ProjectDetail";
+import ProjectDetail from "./pages/ProjectDetail";
 import AdminProjects from "./pages/AdminProjects";
 import OurPartners from "./pages/OurPartners";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
@@ -244,6 +244,7 @@ function App() {
         <Route path="/about" element={<About />} />
         <Route path="/faqs" element={<FaqPage />} />
         <Route path="/ngo" element={<Projects />} />
+        <Route path="/ngo/:slug" element={<ProjectDetail />} />
         <Route path="/our-partners" element={<OurPartners />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
