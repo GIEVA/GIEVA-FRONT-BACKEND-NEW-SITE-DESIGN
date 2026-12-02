@@ -275,6 +275,7 @@ export default function CreateArticle() {
               content={form.content}
               onChange={setField("content")}
               minHeight={500}
+              draftKey="article-draft"
             />
           </Paper>
         </Grid>

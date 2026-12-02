@@ -2,8 +2,46 @@ import { Op } from "sequelize";
 import models from "../models/index.js";
 import { cloudinary } from "../config/cloudinary.js";
 import { slugify } from "../utils/slugify.js";
+import sanitizeHtml from "sanitize-html";
 
 const { Project } = models;
+
+
+
+const cleanHtml = (html = "") =>
+  sanitizeHtml(html, {
+    allowedTags: [
+      "p","br","hr","strong","b","em","i","u","s","mark","blockquote","pre","code",
+      "h1","h2","h3","ul","ol","li","a","img","div","iframe",
+      "table","thead","tbody","tr","th","td","colgroup","col",
+    ],
+    allowedAttributes: {
+      a: ["href", "target", "rel"],
+      img: ["src", "alt"],
+      code: ["class"],
+      pre: ["class"],
+      mark: ["data-color", "style"],
+      th: ["colspan", "rowspan", "colwidth"],
+      td: ["colspan", "rowspan", "colwidth"],
+      table: ["style"],
+      col: ["style"],
+      div: ["data-youtube-video"],
+      iframe: ["src", "width", "height", "frameborder", "allowfullscreen", "allow"],
+      "*": ["style"],
+    },
+    allowedStyles: {
+      "*": { "text-align": [/^(left|right|center|justify)$/] },
+      table: { "min-width": [/^\d+px$/] },
+      col: { "min-width": [/^\d+px$/] },
+      mark: { "background-color": [/^#[0-9a-f]{3,8}$/i], color: [/^#[0-9a-f]{3,8}$/i] },
+    },
+    allowedSchemes: ["http", "https", "mailto"],
+    allowedIframeHostnames: ["www.youtube.com", "www.youtube-nocookie.com"],
+    transformTags: {
+      a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer" }),
+    },
+  });
+
 
 const ensureUniqueSlug = async (base, excludeId = null) => {
   let slug = base;
@@ -48,7 +86,7 @@ export const createProject = async (req, res) => {
     const project = await Project.create({
       title: req.body.title,
       slug,
-      description: req.body.description,
+      description: cleanHtml(req.body.description),
       imageUrl: req.file ? req.file.path : null,
       imageCloudinaryId: req.file ? req.file.filename : null,
       category: req.body.category || "General",
@@ -90,7 +128,7 @@ export const updateProject = async (req, res) => {
     await project.update({
       title: req.body.title,
       slug,
-      description: req.body.description,
+      description: cleanHtml(req.body.description),
       imageUrl: req.file ? req.file.path : project.imageUrl,
       imageCloudinaryId: req.file ? req.file.filename : project.imageCloudinaryId,
       category: req.body.category || project.category,
@@ -139,4 +177,12 @@ export const getProjectStats = async (req, res) => {
     console.error(error);
     return res.status(500).json({ message: "Failed to fetch stats" });
   }
+};
+
+// POST /api/admin/projects/upload-image  (field name: "image")
+// POST /api/admin/projects/upload-images  (field name: "images", up to 10 files)
+export const uploadProjectImages = async (req, res) => {
+  if (!req.files?.length) return res.status(400).json({ message: "No images uploaded" });
+  const images = req.files.map((f) => ({ url: f.path, publicId: f.filename }));
+  return res.json({ images });
 };

@@ -25,3 +25,10 @@ export const getProjectStats = async () => {
   const { data } = await api.get(`${BASE}/stats`);
   return data;
 };
+
+export const uploadProjectImages = async (files) => {
+  const fd = new FormData();
+  files.forEach((file) => fd.append("images", file));
+  const { data } = await api.post(`${BASE}/upload-images`, fd);
+  return data.images.map((i) => i.url);
+};

@@ -9,7 +9,7 @@ export default (sequelize) => {
       title: { type: DataTypes.STRING(200), allowNull: false },
       slug: { type: DataTypes.STRING(220), allowNull: false, unique: true },
 
-      description: { type: DataTypes.TEXT, allowNull: true },
+      description: { type: DataTypes.TEXT("long"), allowNull: true },
 
       imageUrl: { type: DataTypes.STRING(500), allowNull: true },
       imageCloudinaryId: { type: DataTypes.STRING(300), allowNull: true },

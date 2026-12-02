@@ -37,6 +37,8 @@ const formatDate = (d) => {
   return Number.isNaN(x.getTime()) ? "" : x.toLocaleDateString("en-NG", { year: "numeric", month: "long" });
 };
 
+const looksLikeHtml = (s = "") => /<\/?[a-z][\s\S]*>/i.test(s);
+
 const asList = (v) => {
   if (Array.isArray(v)) return v.filter(Boolean);
   if (typeof v === "string" && v.trim().startsWith("[")) {
@@ -178,9 +180,42 @@ export default function ProjectDetail() {
               )}
 
               {project.description && (
-                <Typography sx={{ fontSize: { xs: 16, md: 18 }, color: NAVY, lineHeight: 1.85, whiteSpace: "pre-wrap", mb: body ? 3 : 0 }}>
-                  {project.description}
-                </Typography>
+                looksLikeHtml(project.description) ? (
+                  <Box
+                    className="rich-content"
+                    dangerouslySetInnerHTML={{ __html: project.description }}
+                    sx={{
+                      fontSize: { xs: 16, md: 18 },
+                      color: NAVY,
+                      lineHeight: 1.85,
+                      mb: body ? 3 : 0,
+                      overflowWrap: "anywhere",
+
+                      "& p": { m: 0, mb: 2 },
+                      "& h1, & h2, & h3": { fontFamily: FONT_DISPLAY, fontWeight: 500, lineHeight: 1.2, mt: 4, mb: 1.5 },
+                      "& h1": { fontSize: "2rem" },
+                      "& h2": { fontSize: "1.6rem" },
+                      "& h3": { fontSize: "1.3rem" },
+                      "& ul, & ol": { pl: 3, mb: 2 },
+                      "& li": { mb: 0.5 },
+                      "& a": { color: GREEN, fontWeight: 600 },
+                      "& mark": { bgcolor: "#FEF08A", px: 0.25, borderRadius: 0.5 },
+                      "& blockquote": { m: 0, mb: 2, pl: 2.5, borderLeft: `4px solid ${GOLD}`, color: MUTED },
+                      "& pre": { bgcolor: "#0F172A", color: "#E2E8F0", p: 2, borderRadius: 2, overflowX: "auto", fontSize: 14, mb: 2 },
+                      "& code": { fontFamily: FONT_MONO, fontSize: "0.9em" },
+                      "& img": { maxWidth: "100%", height: "auto", display: "block", borderRadius: 3, border: `1px solid ${HAIRLINE}`, my: 3 },
+                      "& div[data-youtube-video]": { my: 3 },
+                      "& iframe": { width: "100%", aspectRatio: "16 / 9", height: "auto", border: 0, borderRadius: 3 },
+                      "& table": { borderCollapse: "collapse", width: "100%", mb: 3, display: "block", overflowX: "auto" },
+                      "& th, & td": { border: `1px solid ${HAIRLINE}`, p: 1.25, textAlign: "left", verticalAlign: "top" },
+                      "& th": { bgcolor: "#fff", fontWeight: 700 },
+                    }}
+                  />
+                ) : (
+                  <Typography sx={{ fontSize: { xs: 16, md: 18 }, color: NAVY, lineHeight: 1.85, whiteSpace: "pre-wrap", mb: body ? 3 : 0 }}>
+                    {project.description}
+                  </Typography>
+                )
               )}
 
               {body && body !== project.description && (

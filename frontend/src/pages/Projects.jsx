@@ -19,6 +19,20 @@ const MUTED    = "#64748B";
 const FONT_DISPLAY = `"Fraunces", serif`;
 const FONT_MONO    = `"IBM Plex Mono", monospace`;
 
+// Descriptions are now HTML from the editor; cards only need a plain-text preview.
+const plain = (html = "") =>
+  html
+    .replace(/<\/(p|h[1-6]|li|blockquote|tr)>/gi, " ")   // keep words from running together
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+
 function useGoogleFonts() {
   useEffect(() => {
     const id = "projects-page-fonts";
@@ -404,7 +418,7 @@ function FeaturedCard({ project }) {
             fontSize: 14.5, color: MUTED, lineHeight: 1.8, mb: 3,
             display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden",
           }}>
-            {project.description}
+            {plain(project.description)}
           </Typography>
         )}
 
@@ -536,7 +550,7 @@ function ProjectCard({ project, index }) {
               fontSize: 12.5, color: "rgba(255,255,255,0.9)", lineHeight: 1.6,
               display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden",
             }}>
-              {project.description}
+              {plain(project.description)}
             </Typography>
           </Box>
         )}

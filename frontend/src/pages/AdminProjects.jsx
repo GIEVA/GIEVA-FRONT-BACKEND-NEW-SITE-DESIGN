@@ -14,6 +14,8 @@ import {
   Image, CheckCircle, Close, Link as LinkIcon, Star, StarBorder,
 } from "@mui/icons-material";
 
+import TiptapEditor from "../components/TiptapEditor";
+
 import {
   getAdminProjects,
   getAdminProject,
@@ -21,6 +23,7 @@ import {
   updateProject,
   deleteProject,
   getProjectStats,
+  uploadProjectImages,
 } from "../services/projectService";
 
 const NAVY   = "#0B1F3A";
@@ -154,7 +157,7 @@ const ProjectFormDialog = ({ open, onClose, editId, onSaved, setToast, existingC
   const isEdit = !!editId;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth
+    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth
       PaperProps={{ elevation: 0, sx: { borderRadius: 4, border: `1px solid ${BORDER}` } }}>
 
       <DialogTitle sx={{ px: 3, py: 2.5, display: "flex", justifyContent: "space-between",
@@ -182,11 +185,13 @@ const ProjectFormDialog = ({ open, onClose, editId, onSaved, setToast, existingC
               </Grid>
 
               <Grid item xs={12}>
-                <TextField
-                  fullWidth label="Description" value={form.description}
-                  onChange={set("description")} multiline minRows={3}
+                <Typography sx={{ fontSize: 13, fontWeight: 600, color: MUTED, mb: 1 }}>Description</Typography>
+                <TiptapEditor
+                  content={form.description}
+                  onChange={(html) => setForm((f) => ({ ...f, description: html }))}
                   placeholder="What this project/initiative involves..."
-                  sx={{ "& fieldset": { borderColor: BORDER } }}
+                  uploadImages={uploadProjectImages}
+                  minHeight={220}
                 />
               </Grid>
 

@@ -76,174 +76,86 @@ export default function TiptapEditor({
   content,
   onChange,
   minHeight = 200,
+  placeholder = "Start writing...",   // NEW
+  uploadImages,                        // NEW
+  draftKey,                            // NEW
 }) {
 
-  // ======================================================
-  // EDITOR
-  // ======================================================
+  // ================= EDITOR =================
 
   const editor = useEditor({
-
     extensions: [
-
-      StarterKit.configure({
-        heading: {
-          levels: [1, 2, 3],
-        },
-      }),
-
+      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
       Underline,
-
       Highlight,
-
-      Placeholder.configure({
-        placeholder:
-          "Start writing your article...",
-      }),
-
+      Placeholder.configure({ placeholder }),   // CHANGED: was a fixed string
       CharacterCount,
-
-      TiptapImage.configure({
-        inline: false,
-        allowBase64: true,
-      }),
-
-      TextAlign.configure({
-        types: [
-          "heading",
-          "paragraph",
-        ],
-      }),
-
-      CodeBlockLowlight.configure({
-        lowlight,
-      }),
-
-      Youtube.configure({
-        controls: true,
-      }),
-
-      Table.configure({
-        resizable: true,
-      }),
-
+      TiptapImage.configure({ inline: false, allowBase64: true }),
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      CodeBlockLowlight.configure({ lowlight }),
+      Youtube.configure({ controls: true }),
+      Table.configure({ resizable: true }),
       TableRow,
       TableHeader,
       TableCell,
     ],
-
     content,
-
     immediatelyRender: false,
-
     onUpdate: ({ editor }) => {
-
-      onChange(
-        editor.getHTML()
-      );
+      onChange(editor.getHTML());
     },
   });
 
-
-
-  // ======================================================
-  // AUTOSAVE
-  // ======================================================
+  // ================= SYNC CONTENT (NEW) =================
 
   useEffect(() => {
+    if (!editor) return;
+    if ((content || "") !== editor.getHTML()) {
+      editor.commands.setContent(content || "", false); // TipTap v3: setContent(content || "", { emitUpdate: false })
+    }
+  }, [content, editor]);
 
-    if (!editor)
-      return;
+  // ================= AUTOSAVE (CHANGED) =================
 
-    const interval =
-      setInterval(() => {
+  useEffect(() => {
+    if (!editor || !draftKey) return;
+    const interval = setInterval(() => {
+      localStorage.setItem(draftKey, editor.getHTML());
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [editor, draftKey]);
 
-        const content =
-          editor.getHTML();
+  if (!editor) return null;
 
-        localStorage.setItem(
-          "article-draft",
-          content
-        );
+  // ================= IMAGE UPLOAD (CHANGED) =================
 
-      }, 10000);
+  const handleImagesUpload = async (files) => {
+    try {
+      const upload =
+        uploadImages ||
+        (async (fs) =>
+          Promise.all(fs.map(async (f) => (await uploadArticleImage(f)).imageUrl)));
 
-    return () =>
-      clearInterval(interval);
-
-  }, [editor]);
-
-
-
-  if (!editor)
-    return null;
-
-
-
-  // ======================================================
-  // IMAGE UPLOAD
-  // ======================================================
-
-  const handleImageUpload =
-    async (file) => {
-
-      try {
-
-        const response =
-          await uploadArticleImage(
-            file
-          );
-
-        const imageUrl =
-          response.imageUrl;
-
-        if (!imageUrl)
-          return;
-
-        editor
-          .chain()
-          .focus()
-          .setImage({
-            src: imageUrl,
-          })
-          .run();
-
-      } catch (error) {
-
-        console.error(
-          "Image upload failed:",
-          error
-        );
-      }
-    };
-
-
-
-  // ======================================================
-  // YOUTUBE EMBED
-  // ======================================================
-
-  const addYoutubeVideo =
-    () => {
-
-      const url =
-        prompt(
-          "Enter YouTube URL"
-        );
-
-      if (!url)
-        return;
+      const urls = (await upload(files)).filter(Boolean);
+      if (!urls.length) return;
 
       editor
         .chain()
         .focus()
-        .setYoutubeVideo({
-          src: url,
-        })
+        .insertContent(urls.map((src) => ({ type: "image", attrs: { src } })))
         .run();
-    };
+    } catch (error) {
+      console.error("Image upload failed:", error);
+    }
+  };
 
+  // ================= YOUTUBE EMBED (unchanged) =================
 
+  const addYoutubeVideo = () => {
+    const url = prompt("Enter YouTube URL");
+    if (!url) return;
+    editor.chain().focus().setYoutubeVideo({ src: url }).run();
+  };
 
   return (
 
@@ -606,18 +518,12 @@ export default function TiptapEditor({
               hidden
               type="file"
               accept="image/*"
-
+              multiple
               onChange={async (e) => {
-
-                const file =
-                  e.target.files?.[0];
-
-                if (!file)
-                  return;
-
-                await handleImageUpload(
-                  file
-                );
+                const files = Array.from(e.target.files || []);
+                e.target.value = "";
+                if (!files.length) return;
+                await handleImagesUpload(files);
               }}
             />
 

@@ -1,7 +1,7 @@
 import express from "express";
 import {
   adminGetProjects, adminGetProject,
-  createProject, updateProject, deleteProject, getProjectStats,
+  createProject, updateProject, deleteProject, getProjectStats, uploadProjectImages
 } from "../controllers/adminProjectController.js";
 import { authenticate } from "../middleware/auth.js";
 import upload from "../middleware/upload.js";
@@ -15,5 +15,7 @@ router.get("/:id", adminGetProject);
 router.post("/", authenticate, upload.single("image"), createProject);
 router.put("/:id", authenticate, upload.single("image"), updateProject);
 router.delete("/:id", authenticate, deleteProject);
+
+router.post("/upload-images", authenticate, upload.array("images", 10), uploadProjectImages);
 
 export default router;
